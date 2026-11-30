@@ -15,7 +15,10 @@ describeBitbucket("hooks", () => {
       fields: "details.key,enabled",
     });
     for (const hook of parsed.hooks) {
-      expect(Object.keys(hook).sort()).toEqual(["details", "enabled"]);
+      expect(Object.keys(hook).sort((a, b) => a.localeCompare(b))).toEqual([
+        "details",
+        "enabled",
+      ]);
       expect(Object.keys(hook.details as Record<string, unknown>)).toEqual([
         "key",
       ]);

@@ -25,7 +25,9 @@ describeBitbucket("branch restrictions", () => {
       fields: "id,type",
     });
     for (const restriction of r.restrictions) {
-      expect(Object.keys(restriction).sort()).toEqual(["id", "type"]);
+      expect(
+        Object.keys(restriction).sort((a, b) => a.localeCompare(b)),
+      ).toEqual(["id", "type"]);
     }
   });
 });

@@ -13,64 +13,25 @@ describe("call_bitbucket_api", () => {
     defaultProject: "D",
   });
 
-  test("valid core path reaches the root client without the leading slash", async () => {
-    mockJson(h.mockClients.root.get, { values: [] });
-    await callAndParse(h.client, "call_bitbucket_api", {
-      method: "GET",
-      path: "/rest/api/1.0/projects",
-    });
-    expect(h.mockClients.root.get).toHaveBeenCalledWith(
-      "rest/api/1.0/projects",
-      {},
-    );
-  });
-
-  test("valid plugin path outside /rest/api rides the root client too", async () => {
-    mockJson(h.mockClients.root.get, { state: "SUCCESSFUL" });
-    await callAndParse(h.client, "call_bitbucket_api", {
-      method: "GET",
-      path: "/rest/build-status/1.0/commits/abc123",
-    });
-    expect(h.mockClients.root.get).toHaveBeenCalledWith(
+  test.each([
+    ["/rest/api/1.0/projects", "rest/api/1.0/projects"],
+    [
+      "/rest/build-status/1.0/commits/abc123",
       "rest/build-status/1.0/commits/abc123",
-      {},
-    );
-  });
-
-  test("query string stays inside the path", async () => {
-    mockJson(h.mockClients.root.get, { values: [] });
-    await callAndParse(h.client, "call_bitbucket_api", {
-      method: "GET",
-      path: "/rest/api/1.0/projects?limit=25&start=0",
-    });
-    expect(h.mockClients.root.get).toHaveBeenCalledWith(
+    ],
+    [
+      "/rest/api/1.0/projects?limit=25&start=0",
       "rest/api/1.0/projects?limit=25&start=0",
-      {},
-    );
-  });
-
-  test("duplicate inner slashes collapse to single slashes", async () => {
+    ],
+    ["/rest//api//1.0/projects", "rest/api/1.0/projects"],
+    ["  /rest/api/1.0/projects  ", "rest/api/1.0/projects"],
+  ])("normalizes %s through the root client", async (path, expected) => {
     mockJson(h.mockClients.root.get, { values: [] });
     await callAndParse(h.client, "call_bitbucket_api", {
       method: "GET",
-      path: "/rest//api//1.0/projects",
+      path,
     });
-    expect(h.mockClients.root.get).toHaveBeenCalledWith(
-      "rest/api/1.0/projects",
-      {},
-    );
-  });
-
-  test("surrounding whitespace is trimmed before validation", async () => {
-    mockJson(h.mockClients.root.get, { values: [] });
-    await callAndParse(h.client, "call_bitbucket_api", {
-      method: "GET",
-      path: "  /rest/api/1.0/projects  ",
-    });
-    expect(h.mockClients.root.get).toHaveBeenCalledWith(
-      "rest/api/1.0/projects",
-      {},
-    );
+    expect(h.mockClients.root.get).toHaveBeenCalledWith(expected, {});
   });
 
   test.each([

@@ -32,14 +32,15 @@ describeBitbucket("branch model", () => {
       project: scenario.project.key,
       repository: scenario.project.repo.slug,
     });
-    expect(Object.keys(r.development).sort()).toEqual([
-      "displayId",
-      "id",
-      "isDefault",
-      "latestCommit",
-    ]);
+    expect(
+      Object.keys(r.development).sort((a, b) => a.localeCompare(b)),
+    ).toEqual(["displayId", "id", "isDefault", "latestCommit"]);
     for (const type of r.types) {
-      expect(Object.keys(type).sort()).toEqual(["displayName", "id", "prefix"]);
+      expect(Object.keys(type).sort((a, b) => a.localeCompare(b))).toEqual([
+        "displayName",
+        "id",
+        "prefix",
+      ]);
     }
   });
 
