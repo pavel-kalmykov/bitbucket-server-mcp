@@ -61,6 +61,7 @@ describeBitbucket("pull requests", () => {
         draft: true,
       },
     );
+    expect(r.id).toBeGreaterThan(0);
     const { version } = await bb.api
       .get(
         `projects/${scenario.project.key}/repos/${scenario.project.repo.slug}/pull-requests/${r.id}`,

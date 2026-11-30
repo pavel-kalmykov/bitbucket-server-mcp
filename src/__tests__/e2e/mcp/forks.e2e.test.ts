@@ -23,6 +23,7 @@ describeBitbucket("forks", () => {
         name: forkName,
       },
     );
+    expect(r.slug).toBe(forkName);
     await bb.api.delete(`projects/${r.project.key}/repos/${r.slug}`);
   });
 });
