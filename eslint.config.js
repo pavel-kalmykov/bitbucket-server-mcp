@@ -36,6 +36,15 @@ export default tseslint.config(
     // Scoped to the object-literal methods: the module-level helpers
     // (`getPaginated`, `defaultBranchOf`) are function declarations and stay
     // as they are.
+    files: ["src/__tests__/**/*.ts"],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
     files: ["src/api/**/*.ts"],
     languageOptions: {
       parserOptions: {

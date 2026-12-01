@@ -827,7 +827,9 @@ describe("Repository tools", () => {
         projects: Array<Record<string, unknown>>;
       }>(h.client, "list_projects", { fields: "key,name" });
 
-      expect(Object.keys(parsed.projects[0]).sort()).toEqual(["key", "name"]);
+      expect(
+        Object.keys(parsed.projects[0]).sort((a, b) => a.localeCompare(b)),
+      ).toEqual(["key", "name"]);
     });
 
     test("should handle errors gracefully", async () => {
@@ -880,10 +882,9 @@ describe("Repository tools", () => {
         fields: "slug,name",
       });
 
-      expect(Object.keys(parsed.repositories[0]).sort()).toEqual([
-        "name",
-        "slug",
-      ]);
+      expect(
+        Object.keys(parsed.repositories[0]).sort((a, b) => a.localeCompare(b)),
+      ).toEqual(["name", "slug"]);
     });
 
     test.each([

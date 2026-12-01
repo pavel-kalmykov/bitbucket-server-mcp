@@ -100,9 +100,9 @@ describe("truncateDiff", () => {
       // "X lines hidden from f.ts" + "100 total lines"
       expect(result).toMatch(/(\d{1,10}) lines hidden from f\.ts/);
       expect(result).toContain("100 total lines");
-      const hiddenMatch = result.match(/(\d{1,10}) lines hidden/);
-      const shownMatch = result.match(
-        /showing first (\d{1,10}) and last (\d{1,10})/,
+      const hiddenMatch = /(\d{1,10}) lines hidden/.exec(result);
+      const shownMatch = /showing first (\d{1,10}) and last (\d{1,10})/.exec(
+        result,
       );
       expect(hiddenMatch).not.toBeNull();
       expect(shownMatch).not.toBeNull();

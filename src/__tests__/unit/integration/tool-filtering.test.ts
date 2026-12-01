@@ -138,8 +138,9 @@ describe("readOnly + enabledTools combined (decision table)", () => {
   ])("$name", async ({ options, expected }) => {
     await using conn = await connectServer(options);
     const { tools } = await conn.client.listTools();
-    const names = tools.map((t) => t.name).sort();
-    expect(names).toEqual(expected.sort());
+    const names = tools.map((t) => t.name).sort((a, b) => a.localeCompare(b));
+    const expectedSorted = [...expected].sort((a, b) => a.localeCompare(b));
+    expect(names).toEqual(expectedSorted);
   });
 
   test("readOnly=true + only-write enabledTools exposes no tools", async () => {

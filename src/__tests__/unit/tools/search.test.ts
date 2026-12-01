@@ -234,7 +234,6 @@ describe("Search tools", () => {
 
     test.each([
       { limit: 1, start: 0 },
-      { limit: 1, start: 0 },
       { limit: 100, start: 1000 },
     ])(
       "forwards pagination params limit=$limit start=$start",

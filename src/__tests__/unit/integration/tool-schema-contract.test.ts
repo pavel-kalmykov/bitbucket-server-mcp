@@ -722,25 +722,15 @@ describe("Tool schema contract: server instructions", () => {
     expect(missing).toEqual([]);
   });
 
-  test("instructions describe the fields parameter and curation", async () => {
+  test.each([
+    "fields",
+    "*all",
+    "BITBUCKET_DEFAULT_PROJECT",
+    "BLOCKER",
+    "stat=true",
+  ])("instructions mention %s", async (needle) => {
     const instructions = await client.getInstructions();
-    expect(instructions).toContain("fields");
-    expect(instructions).toContain("*all");
-  });
-
-  test("instructions mention BITBUCKET_DEFAULT_PROJECT", async () => {
-    const instructions = await client.getInstructions();
-    expect(instructions).toContain("BITBUCKET_DEFAULT_PROJECT");
-  });
-
-  test("instructions mention severity BLOCKER for tasks", async () => {
-    const instructions = await client.getInstructions();
-    expect(instructions).toContain("BLOCKER");
-  });
-
-  test("instructions mention stat=true for diff summary", async () => {
-    const instructions = await client.getInstructions();
-    expect(instructions).toContain("stat=true");
+    expect(instructions).toContain(needle);
   });
 });
 
