@@ -14,21 +14,27 @@ const pagesArb = fc
   .array(fc.integer({ min: 0, max: 3 }), { minLength: 1, maxLength: 5 })
   .map((sizes) => {
     let cursor = 0;
-    return sizes.map((size, i) => {
-      const isLast = i === sizes.length - 1;
+    const allButLast = sizes.slice(0, -1).map((size) => {
       const page: Paginated<Row> = {
         values: rows(size, cursor),
-        isLastPage: isLast,
-        // An empty non-last page still advances the cursor past itself,
-        // like the server does (nextPageStart is a batch cursor, not an
-        // offset by row count).
-        // eslint-disable-next-line no-restricted-syntax -- oracle: this arithmetic IS the property under test
-        ...(isLast ? {} : { nextPageStart: cursor + Math.max(size, 1) }),
+        isLastPage: false,
+        // An empty page still advances the cursor past itself, like the
+        // server does (nextPageStart is a batch cursor, not an offset by
+        // row count).
+        nextPageStart: cursor + Math.max(size, 1),
       };
-      // eslint-disable-next-line no-restricted-syntax -- oracle: this arithmetic IS the property under test
-      cursor = isLast ? cursor : cursor + Math.max(size, 1);
+      cursor += Math.max(size, 1);
       return page;
     });
+    const last = sizes.at(-1)!;
+    return [
+      ...allButLast,
+      {
+        values: rows(last, cursor),
+        isLastPage: true,
+        nextPageStart: cursor + Math.max(last, 1),
+      },
+    ];
   });
 
 describe("paginate (property)", () => {
@@ -42,25 +48,20 @@ describe("paginate (property)", () => {
       for await (const row of paginate<Row>(async (window) => {
         calls.push(window);
         const next = queue.shift();
-        // eslint-disable-next-line no-restricted-syntax -- assertion via helper: fail loudly on an unexpected extra page request
-        if (!next) throw new Error("unexpected extra page request");
-        return next;
+        expect(next, "unexpected extra page request").toBeDefined();
+        return next as Paginated<Row>;
       })) {
         out.push(row.id);
       }
       expect(out).toEqual(expected);
-      const expectedStarts: number[] = [];
-      let cursor = 0;
-      for (let i = 0; i < pages.length; i++) {
-        expectedStarts.push(cursor);
-        // eslint-disable-next-line no-restricted-syntax -- oracle: this arithmetic IS the property under test
-        if (i < pages.length - 1) {
-          cursor += Math.max(pages[i].values.length, 1);
-        }
-      }
-      expect(calls).toEqual(
-        expectedStarts.map((start) => ({ limit: 100, start })),
-      );
+      // One request per page: start 0, then every staged page's
+      // nextPageStart except the last page's (never requested).
+      expect(calls).toEqual([
+        { limit: 100, start: 0 },
+        ...pages
+          .slice(0, -1)
+          .map((p) => ({ limit: 100, start: p.nextPageStart! })),
+      ]);
     },
   );
 });

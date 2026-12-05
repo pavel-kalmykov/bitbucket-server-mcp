@@ -214,10 +214,9 @@ describe("default field constants", () => {
       DEFAULT_REPOSITORY_FIELDS,
       DEFAULT_BRANCH_FIELDS,
       DEFAULT_COMMIT_FIELDS,
-      DEFAULT_SEARCH_FIELDS,
+      DEFAULT_SEARCH_FIELDS.split(","),
     ]) {
-      const fields =
-        typeof constant === "string" ? constant.split(",") : [...constant];
+      const fields = [...constant];
       expect(fields.length).toBeGreaterThan(0);
       expect(fieldsToString(fields).length).toBeGreaterThan(0);
     }
