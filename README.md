@@ -312,6 +312,15 @@ const bb = createBitbucketClient({
 });
 
 const { branches } = await bb.branches.list({ repository: "my-repo" });
+
+// Walk every page of a list without touching limit/start yourself:
+import { paginate } from "@pavel-kalmykov/bitbucket-server-mcp/api";
+
+for await (const pr of paginate((page) =>
+  bb.pullRequests.list({ repository: "my-repo", state: "OPEN", ...page }),
+)) {
+  console.log(pr.id, pr.title);
+}
 ```
 
 Only `baseUrl` is required. Operations are grouped into namespaces
@@ -319,6 +328,10 @@ Only `baseUrl` is required. Operations are grouped into namespaces
 single params object and answer with the Bitbucket payload unmodified: field
 curation and response envelopes belong to the MCP layer. Failed calls throw
 `BitbucketApiError`, carrying `status` and the server's own message.
+`paginate(fetcher, { pageSize, initialStart })` walks every page of any list
+operation; a `break` stops the requests. Offset pagination gives no
+consistent snapshot when the collection changes mid-walk, and search results
+(whose envelope uses `nextStart`) are not supported.
 
 ## Configuration
 
