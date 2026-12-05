@@ -124,9 +124,6 @@ from outside the server:
   shapes, e.g. the spec has `author.name` where the server nests
   `author.user.name`), and literal-union extras still compile with a typo,
   so drift detection stays with the E2E suite, not `tsc`.
-- **Iterable pagination.** A `list` answers with one page and the caller walks
-  it with `limit` and `start`. An async iterator, the way `octokit.paginate`
-  and Stripe's `autoPagingEach` work, is what a JS consumer expects.
 - **JSDoc across the public surface.** It is there on the client and on the
   operations whose behaviour is not obvious, and missing on the rest.
 

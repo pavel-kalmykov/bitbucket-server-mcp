@@ -6,6 +6,8 @@ export type { HttpClients, HttpClientOptions } from "./http/client.js";
 export { ApiCache } from "./http/cache.js";
 export { BitbucketApiError } from "./http/errors.js";
 export type { Paginated } from "./http/pagination.js";
+export { paginate } from "./http/pagination.js";
+export type { PaginateOptions } from "./http/pagination.js";
 export { truncateDiff } from "../diff.js";
 export type * from "./branches.js";
 export type * from "./build-status.js";

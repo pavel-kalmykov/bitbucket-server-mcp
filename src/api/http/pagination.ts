@@ -45,3 +45,55 @@ export function validatePaginated<T = Record<string, unknown>>(
   }
   throw new Error(`Invalid paginated response from ${context}`);
 }
+
+/**
+ * Walks every page of a paginated list, yielding one row at a time.
+ *
+ * The fetcher receives the page window ({@link limit} and {@link start}) and
+ * returns one validated page. Spread it into the list call's own params:
+ *
+ * ```ts
+ * for await (const pr of paginate(
+ *   (page) => bb.pullRequests.list({ repository: "r", state: "OPEN", ...page }),
+ * )) { ... }
+ * ```
+ *
+ * Offset pagination does not produce a consistent snapshot: rows inserted or
+ * removed while walking shift every later page. Client-side filters (a list
+ * that post-filters rows in memory) can yield empty pages; that is not an
+ * end condition. Search results are not supported: their envelope carries
+ * `nextStart`, not `nextPageStart`.
+ *
+ * A `break` inside the loop closes the generator and no further requests
+ * are made.
+ */
+export async function* paginate<T>(
+  fetchPage: (page: { limit: number; start: number }) => Promise<Paginated<T>>,
+  options?: PaginateOptions,
+): AsyncGenerator<T> {
+  const limit = options?.pageSize ?? DEFAULT_PAGE_SIZE;
+  let start = options?.initialStart ?? 0;
+  do {
+    const page = await fetchPage({ limit, start });
+    yield* page.values;
+    if (page.isLastPage) return;
+    const next = page.nextPageStart;
+    if (next == null || next <= start) {
+      throw new Error(
+        `Paginated list from the server gave no way to progress: ` +
+          `isLastPage=${String(page.isLastPage)} nextPageStart=${String(next)} ` +
+          `after start=${start}`,
+      );
+    }
+    start = next;
+  } while (true);
+}
+
+export interface PaginateOptions {
+  /** Page size sent to every request. Defaults to 100. */
+  pageSize?: number;
+  /** Cursor of the first request. Defaults to 0. */
+  initialStart?: number;
+}
+
+const DEFAULT_PAGE_SIZE = 100;
