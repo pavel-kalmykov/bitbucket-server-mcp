@@ -29,18 +29,16 @@ async function connectServer(options: Record<string, unknown>) {
   };
 }
 
-async function listToolsOrEmpty(client: Client): Promise<string[]> {
+// A disabled tool surfaces as JSON-RPC -32601; any other failure must
+// reach the test as-is instead of masquerading as an empty tool list.
+async function listToolsOrMethodNotFound(client: Client): Promise<string[]> {
   try {
     const { tools } = await client.listTools();
     return tools.map((t) => t.name);
   } catch (err) {
-    let message = "";
-    if (err instanceof Error) message = err.message;
-    else if (typeof err === "string") message = err;
-    const code = (err as { code?: number }).code;
-    if (code === -32601 || /method not found/i.test(message)) {
-      return [];
-    }
+    // pass-through for the single expected JSON-RPC code; anything else rethrows
+    // eslint-disable-next-line no-restricted-syntax
+    if ((err as { code?: number }).code === -32601) return [];
     throw err;
   }
 }
@@ -148,7 +146,7 @@ describe("readOnly + enabledTools combined (decision table)", () => {
       readOnly: true,
       enabledTools: ["create_pull_request", "merge_pull_request"],
     });
-    const toolNames = await listToolsOrEmpty(conn.client);
+    const toolNames = await listToolsOrMethodNotFound(conn.client);
     expect(toolNames).toEqual([]);
   });
 });
