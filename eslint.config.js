@@ -45,6 +45,31 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/__tests__/**/*.test.ts"],
+    rules: {
+      // A test body must read as straight-line data collection and
+      // assertion; branching hides cases from the test name and turns
+      // failed assertions into passing ones. Legitimate models (a
+      // property-test oracle, per-verb mock wiring) opt out inline with
+      // a comment stating why.
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "LogicalExpression[operator='??'][parent.type='CallExpression']",
+          message: "Coalescing inside collected test data hides missing values behind an empty fallback; collect what the call actually returns and let the assertion fail loudly.",
+        },
+        {
+          selector: "ConditionalExpression",
+          message: "No conditionals in tests; split into separate tests with their own inputs and expectations, or justify inline if this line is a model (property-test oracle).",
+        },
+        {
+          selector: "IfStatement",
+          message: "No conditionals in tests; split into separate tests with their own inputs and expectations, or justify inline if this line is a model (property-test oracle).",
+        },
+      ],
+    },
+  },
+  {
     files: ["src/api/**/*.ts"],
     languageOptions: {
       parserOptions: {

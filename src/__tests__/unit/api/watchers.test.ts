@@ -26,6 +26,8 @@ describe("watchersApi", () => {
 
       await watchers[method]({ project: "P", repository: "R" });
 
+      // test-double wiring: pick the mock for the verb under test
+      // eslint-disable-next-line no-restricted-syntax
       const mockFn = verb === "post" ? http.api.post : http.api.delete;
       expect(mockFn).toHaveBeenCalledWith(url);
     },
