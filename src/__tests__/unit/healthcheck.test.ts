@@ -55,7 +55,7 @@ describe("runStartupHealthcheck (via a real client against msw)", () => {
     expect(healthcheckWarnings()).toHaveLength(0);
   });
 
-  test("401 surfaces proxy/ZTA guidance, not just the raw body", async () => {
+  test("401 surfaces proxy guidance, not just the raw body", async () => {
     const body: RestErrors = {
       errors: [
         {
