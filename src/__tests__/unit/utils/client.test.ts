@@ -77,14 +77,14 @@ describe("createHttpClients", () => {
       const clients = createHttpClients(
         baseOptions({
           token: "t",
-          headers: { "X-Zero-Trust-Token": "zta-abc", "X-Trace": "t1" },
+          headers: { "X-Extra-Token": "extra-abc", "X-Trace": "t1" },
         }),
       );
       await clients.api
         .get("projects")
         .json()
         .catch(() => undefined);
-      expect(captured[0].headers["x-zero-trust-token"]).toBe("zta-abc");
+      expect(captured[0].headers["x-extra-token"]).toBe("extra-abc");
       expect(captured[0].headers["x-trace"]).toBe("t1");
     });
 
@@ -307,14 +307,14 @@ describe("createHttpClients", () => {
     test("redacts custom header values wherever they appear in the logged URL", async () => {
       const debugSpy = vi.spyOn(logger, "debug");
       const clients = createHttpClients(
-        baseOptions({ headers: { "X-ZTA-Token": "zta-secret-xyz" } }),
+        baseOptions({ headers: { "X-Extra-Token": "secret-xyz" } }),
       );
       await clients.api
-        .get("projects", { searchParams: { tok: "zta-secret-xyz" } })
+        .get("projects", { searchParams: { tok: "secret-xyz" } })
         .json()
         .catch(() => undefined);
       expect(debugSpy).not.toHaveBeenCalledWith(
-        expect.stringContaining("zta-secret-xyz"),
+        expect.stringContaining("secret-xyz"),
       );
       expect(debugSpy).toHaveBeenCalledWith(
         expect.stringContaining("[REDACTED]"),
