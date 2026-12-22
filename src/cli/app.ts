@@ -8,7 +8,7 @@ export function errorMessage(exc: unknown): string {
   return exc instanceof Error ? exc.message : String(exc);
 }
 
-export const text: ApplicationText = {
+const text: ApplicationText = {
   ...text_en,
   exceptionWhileRunningCommand(exc) {
     return `Error: ${errorMessage(exc)}`;
@@ -18,7 +18,7 @@ export const text: ApplicationText = {
   },
 };
 
-export const app = buildApplication(
+const app = buildApplication(
   buildRouteMap({
     routes: {
       pr: buildRouteMap({
