@@ -8,6 +8,7 @@ type Write = (text: string) => void;
 
 export interface AuthDeps {
   env?: NodeJS.ProcessEnv;
+  stdin?: AsyncIterable<Buffer>;
   readHosts?: () => Promise<Hosts>;
   writeHosts?: (hosts: Hosts) => Promise<void>;
   loadToken?: (host: string) => Promise<string | undefined>;
@@ -45,7 +46,7 @@ function resolveDeps(deps: AuthDeps): ResolvedAuthDeps {
 async function prompt(rl: readline.Interface, label: string): Promise<string> {
   const answer = (await rl.question(label)).trim();
   if (!answer)
-    throw new Error(`${label.replace(/:$/, "").trim()} is required.`);
+    throw new Error(`${label.replace(/:\s*$/, "").trim()} is required.`);
   return answer;
 }
 
@@ -72,10 +73,12 @@ async function validateToken(baseUrl: string, token: string): Promise<string> {
   return username;
 }
 
-async function readStdinToken(): Promise<string> {
+export async function readStdinToken(
+  input: AsyncIterable<Buffer> = stdin,
+): Promise<string> {
   const chunks: Buffer[] = [];
-  for await (const chunk of stdin) {
-    chunks.push(chunk as Buffer);
+  for await (const chunk of input) {
+    chunks.push(chunk);
   }
   const token = Buffer.concat(chunks).toString("utf8").trim();
   if (!token) {
@@ -193,7 +196,7 @@ export async function authLogin(
     return;
   }
   if (flags.stdin === true) {
-    const token = await readStdinToken();
+    const token = await readStdinToken(deps.stdin);
     if (!flags.url) {
       throw new Error("--url is required when using --stdin.");
     }

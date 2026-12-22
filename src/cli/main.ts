@@ -1,57 +1,5 @@
 #!/usr/bin/env node
 
-import { buildApplication, buildRouteMap, run, text_en } from "@stricli/core";
-import type { ApplicationText } from "@stricli/core";
-import { prCommands } from "./commands/pr.js";
-import { repoCommands, branchCommands } from "./commands/repo.js";
-import { authCommands } from "./commands/auth.js";
+import { runCli } from "./app.js";
 
-function errorMessage(exc: unknown): string {
-  return exc instanceof Error ? exc.message : String(exc);
-}
-
-const text: ApplicationText = {
-  ...text_en,
-  exceptionWhileRunningCommand(exc) {
-    return `Error: ${errorMessage(exc)}`;
-  },
-  exceptionWhileLoadingCommandContext(exc) {
-    return `Error: ${errorMessage(exc)}`;
-  },
-};
-
-const app = buildApplication(
-  buildRouteMap({
-    routes: {
-      pr: buildRouteMap({
-        routes: prCommands,
-        docs: { brief: "Work with pull requests" },
-      }),
-      repo: buildRouteMap({
-        routes: repoCommands,
-        docs: { brief: "Work with repositories" },
-      }),
-      branch: buildRouteMap({
-        routes: branchCommands,
-        docs: { brief: "Work with branches" },
-      }),
-      auth: buildRouteMap({
-        routes: authCommands,
-        docs: { brief: "Manage login and credentials" },
-      }),
-    },
-    docs: { brief: "Bitbucket Server from the terminal" },
-  }),
-  {
-    name: "bbs",
-    scanner: { caseStyle: "allow-kebab-for-camel" },
-    localization: { text },
-    determineExitCode: () => 1,
-  },
-);
-
-await run(app, process.argv.slice(2), { process });
-
-if (typeof process.exitCode === "number" && process.exitCode < 0) {
-  process.exitCode = 2;
-}
+await runCli(process.argv.slice(2));

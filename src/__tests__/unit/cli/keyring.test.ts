@@ -79,6 +79,20 @@ describe("keyring adapter", () => {
 
   test("deleteToken wraps a store failure in KeyringError", async () => {
     mock.entry.deletePassword.mockRejectedValue(new Error("store denied"));
-    await expect(deleteToken(HOST)).rejects.toThrow(KeyringError);
+    await expect(deleteToken(HOST)).rejects.toThrow(
+      /Deleting the token failed for https:\/\/git\.example\.com: .*store denied/,
+    );
+  });
+
+  test("wrap keeps a non-Error cause as its string form", async () => {
+    mock.entry.getPassword.mockRejectedValue("store offline");
+    await expect(loadToken(HOST)).rejects.toThrow("store offline");
+  });
+
+  test("KeyringError has its own name and preserves the cause", () => {
+    const cause = new Error("cause");
+    const error = new KeyringError("message", { cause });
+    expect(error.name).toBe("KeyringError");
+    expect(error.cause).toBe(cause);
   });
 });
