@@ -86,7 +86,7 @@
     "knip": "^6.9.0",
     "lint-staged": "^16.4.0",
     "msw": "^2.13.4",
-    "npm-check-updates": "^19.6.3",
+    "npm-check-updates": "^23.1.0",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
     "semantic-release": "^25.0.3",
