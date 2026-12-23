@@ -114,6 +114,13 @@ from outside the server:
 
 - **`bbs` CLI binary.** The second consumer, and the one that proves the client
   is reusable. It needs a real argument parser and `--help`.
+- **`bbs auth login --oauth`** (future, opt-in): the Bitbucket DC OAuth 2.0
+  provider only offers authorization code (+PKCE) with a `client_id` from an
+  application link an instance admin must register ("incoming link"); no
+  device flow, and no built-in app like GitLab ships for `glab`. The flow
+  runs a localhost callback and stores the refresh token in the keyring.
+  PAT login (`--stdin`/`--token`/interactive, plus `BITBUCKET_URL` +
+  `BITBUCKET_TOKEN` for CI) stays the default until then.
 - **Consumer-facing Agent Skill**, once the client surface settles.
 - **Typed domain returns.** List rows and 24 of the 27 operation responses
   are typed by the generated schemas (`Paginated<RestBranch>` and friends).

@@ -38,6 +38,56 @@ jobs:
 
       - run: npm run check:deadcode:types
 
+  cli-smoke:
+    name: CLI keyring smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a5ad31d6a139d249332a2605b85202e8c0b78450 # v2.19.1
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 24.x
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - name: Install a Linux Secret Service
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y gnome-keyring dbus dbus-x11 libsecret-tools
+
+      - name: Keyring roundtrip
+        if: runner.os != 'Linux'
+        run: npm run smoke:keyring
+
+      - name: Keyring roundtrip (Linux Secret Service)
+        if: runner.os == 'Linux'
+        run: |
+          dbus-run-session -- bash -c '
+            rm -f $HOME/.local/share/keyrings/*
+            echo -n "test" | gnome-keyring-daemon --unlock
+            printf "probe" | secret-tool store --label bbs-ci-probe service bbs-ci-probe
+            test "$(secret-tool lookup service bbs-ci-probe)" = "probe"
+            secret-tool clear service bbs-ci-probe
+            npm run smoke:keyring
+          '
+
+      - name: CLI starts
+        run: node build/cli/bbs.js --help
+
   build:
     name: Build and test (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
